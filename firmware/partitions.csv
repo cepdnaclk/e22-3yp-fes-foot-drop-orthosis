@@ -1,0 +1,12 @@
+# StrideX FES Foot-Drop Orthosis — 16 MB Dual-OTA Partition Table (ESP32-S3 N16R8)
+# Note: App partitions (ota_0, ota_1) are aligned to 64 KB (0x10000) boundaries.
+#       The 'storage' partition uses subtype 'spiffs', compatible with LittleFS or SPIFFS.
+#
+# Name,     Type, SubType,  Offset,   Size,   Flags
+nvs,        data, nvs,      0x9000,   32K,
+otadata,    data, ota,      0x11000,  8K,
+phy_init,   data, phy,      0x13000,  4K,
+ota_0,      app,  ota_0,    0x20000,  4M,
+ota_1,      app,  ota_1,    0x420000, 4M,
+coredump,   data, coredump, 0x820000, 64K,
+storage,    data, spiffs,   0x830000, 8000K,
