@@ -33,7 +33,7 @@ title: StrideX — Closed-Loop Cyber-Physical FES Orthosis for Foot Drop Rehabil
 
 ## Introduction
 
-**Foot drop** is a debilitating neuromuscular impairment caused by upper motor neuron lesions resulting from ischemic stroke, multiple sclerosis, or incomplete spinal cord injury. Patients lose voluntary control over ankle dorsiflexion during the swing phase of gait, causing the toes to drag along the ground and forcing exhausting compensatory biomechanics such as hip hiking and circumduction—markedly increasing fall risk and energy expenditure.
+**Foot drop** is a debilitating neuromuscular impairment caused by upper motor neuron lesions resulting from ischemic stroke, multiple sclerosis, or incomplete spinal cord injury. Patients lose voluntary control over ankle dorsiflexion during the swing phase of gait, causing the toes to drag along the ground and forcing exhausting compensatory biomechanics such as hip hiking and circumduction markedly increasing fall risk and energy expenditure.
 
 Conventional clinical treatment relies on passive plastic **Ankle-Foot Orthoses (AFOs)** that mechanically lock the ankle at a 90° angle. While preventing toe drag, rigid AFOs restrict natural ankle mobility, accelerate disuse muscle atrophy, and provide zero neuromuscular re-education.
 
