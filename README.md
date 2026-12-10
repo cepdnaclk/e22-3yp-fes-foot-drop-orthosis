@@ -12,6 +12,9 @@
 > **Repository:** [cepdnaclk/e22-3yp-fes-foot-drop-orthosis](https://github.com/cepdnaclk/e22-3yp-fes-foot-drop-orthosis) | **Project Portal:** [projects.ce.pdn.ac.lk](https://projects.ce.pdn.ac.lk/)
 
 ---
+<p align="center">
+  <img src="docs/images/cover.jpeg" alt="StrideX Closed-Loop FES Orthosis" width="800">
+</p>
 
 ## Overview
 
