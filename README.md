@@ -13,7 +13,7 @@
 
 ---
 <p align="center">
-  <img src="docs/images/cover.jpeg" alt="StrideX Closed-Loop FES Orthosis" width="800">
+  <img src="docs/images/Cover.jpeg" alt="StrideX Closed-Loop FES Orthosis" width="800">
 </p>
 
 ## Overview
