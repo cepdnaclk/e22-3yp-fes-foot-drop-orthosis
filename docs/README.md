@@ -17,7 +17,7 @@ title: StrideX — Closed-Loop Cyber-Physical FES Orthosis for Foot Drop Rehabil
 - E/22/452 - Y.M.C.J. Yagabamunu (e22452@eng.pdn.ac.lk)
 
 <p align="center">
-  <img src="./images/Cover.jpeg" alt="StrideX Closed-Loop FES Orthosis" width="800">
+  <img src="./images/cover2.jpeg" alt="StrideX Closed-Loop FES Orthosis" width="800">
 </p>
 
 #### Table of Contents
