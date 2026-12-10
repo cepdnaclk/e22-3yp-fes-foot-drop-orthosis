@@ -8,6 +8,7 @@
 > **CO3060: Computer Systems Design Project (3YP)**  
 > **Department of Computer Engineering, Faculty of Engineering, University of Peradeniya**  
 > **Team 16 — StrideX:** E/22/182 (K.P.W.D.R. Kariyawasam) | E/22/291 (H.R. Prathapasinghe) | E/22/449 (G.G.K Wimalaweera) | E/22/452  (Y.M.C.J. Yagabamunu)
+> 
 > **Repository:** [cepdnaclk/e22-3yp-fes-foot-drop-orthosis](https://github.com/cepdnaclk/e22-3yp-fes-foot-drop-orthosis) | **Project Portal:** [projects.ce.pdn.ac.lk](https://projects.ce.pdn.ac.lk/)
 
 ---
