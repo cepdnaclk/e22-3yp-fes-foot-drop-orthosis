@@ -1,0 +1,6 @@
+* Open-Drain Watchdog Timer (TPS3823-33 Equivalent)
+.subckt TPS3823_OD WDI RESET_N VCC GND
+R_f WDI w_cap 10k
+C_f w_cap GND 10n
+B_wdt RESET_N GND I=if((V(w_cap)>2.5)|(V(w_cap)<0.8), V(RESET_N)/10, 0)
+.ends
