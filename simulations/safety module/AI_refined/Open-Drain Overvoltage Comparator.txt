@@ -1,5 +1,0 @@
-* Open-Drain Overvoltage Comparator (LM393 Equivalent)
-.subckt LM393_OD INP INM OUT VCC GND
-B_comp OUT GND I=if(V(INM)>V(INP), V(OUT)/10, 0)
-.ends
- 
