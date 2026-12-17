@@ -1,19 +1,19 @@
 LTspice 26.0.2 for Windows
-Circuit: C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net
-Start Time: Wed Dec 16 22:49:27 2026
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+Circuit: C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net
+Start Time: Thu Dec 17 16:07:25 2026
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U1 POT_CS POT_SCK POT_SI 0 ADJ_W ADJ_W ADJ_B V3V3 MCP41100 MCP41100 ;§pnba CS)SCK)SI)VSS)PA0)PW0)PB0)VDD
                                                              ^^^^^^^^
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U2 V12 0 HV_SHDN HV_P HVMOD HVMOD ;§pnba VIN)GND)SHDN)VOUT
                               ^^^^^
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net(9): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net(9): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U3 V3V3 DAC_CS DAC_SCK DAC_SDI 0 V3V3 0 DAC_OUT MCP4921 MCP4921 ;§pnba VDD)CS)SCK)SDI)LDAC)VREF)VSS)VOUT
                                                           ^^^^^^^
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net(26): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net(26): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U4 N001 0 0 N002 HV_REF G_PB G_PA HV_P HCPL2630 HCPL2630 ;§pnba A1)K1)K2)A2)GND)VO2)VO1)VCC
                                                   ^^^^^^^^
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net(27): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net(27): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U6 N008 0 0 N009 SINK_D G_NB G_NA SINK_D5 HCPL2630 HCPL2630 ;§pnba A1)K1)K2)A2)GND)VO2)VO1)VCC
                                                      ^^^^^^^^
 solver = Normal
@@ -25,12 +25,10 @@ Direct Newton iteration failed to find operating point.
 Starting Gmin stepping
 Gmin stepping succeeded in finding the operating point.
 
-Changing Tseed to 4.88281e-10
-Changing Tseed to 4.88281e-12
-Total elapsed time: 3.307 seconds.
+Total elapsed time: 3.457 seconds.
 
 Files loaded:
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES\3yp.net
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Fixed\3yp.net
 C:\Users\DRONE SUDDA\AppData\Local\LTspice\lib\cmp\standard.dio
 C:\Users\DRONE SUDDA\AppData\Local\LTspice\lib\cmp\standard.mos
 C:\Users\DRONE SUDDA\AppData\Local\LTspice\lib\sub\UniversalOpAmp2.lib
