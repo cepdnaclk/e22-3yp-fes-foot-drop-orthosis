@@ -29,6 +29,7 @@ export const WaveformLab: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [currentMa, setCurrentMa] = useState(35);
   const [pulseWidthUs, setPulseWidthUs] = useState(250);
+  const [freqHz, setFreqHz] = useState(35);
   const [skinOhms, setSkinOhms] = useState(1200);
   const [faultMode, setFaultMode] = useState<FaultMode>('none');
 
@@ -102,7 +103,7 @@ export const WaveformLab: React.FC = () => {
         ctx.stroke();
       }
 
-      const midY = h * 0.58;
+      const midY = h * 0.53;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -131,17 +132,86 @@ export const WaveformLab: React.FC = () => {
 
       const elapsed = (now - start) / 1000;
 
+      // Periodic gait-synchronized burst envelope (3.2 s stride cycle: ramp-up -> active firing -> heel-strike stop -> stance pause)
+      const cyclePeriod = 3.2;
+      const cycleT = (elapsed % cyclePeriod) / cyclePeriod;
+      let burstEnv = 0;
+      let burstStateLabel = 'STANCE STANDBY';
+      if (cycleT < 0.16) {
+        burstEnv = cycleT / 0.16;
+        burstStateLabel = 'TOE-OFF RAMP';
+      } else if (cycleT < 0.72) {
+        burstEnv = 1.0;
+        burstStateLabel = 'SWING BURST ACTIVE';
+      } else if (cycleT < 0.82) {
+        burstEnv = Math.max(0, 1 - (cycleT - 0.72) / 0.1);
+        burstStateLabel = 'HEEL-STRIKE CUTOFF';
+      } else {
+        burstEnv = 0;
+        burstStateLabel = 'STANCE STANDBY';
+      }
+
+      // Periodic pulse beat scaled to configured burst frequency (20-50 Hz)
+      const visualRate = (freqHz / 35) * 16;
+      const pulseBeat = 0.92 + 0.08 * Math.sin(elapsed * visualRate);
+      const activeAmp = derived.deliveredMa * burstEnv * pulseBeat;
+
+      const windowUs = 2100;
+      const deadUs = 20;
+      const startUs = 440;
+      const endAnodic = startUs + pulseWidthUs;
+      const startCathodic = endAnodic + deadUs;
+      const endCathodic = startCathodic + pulseWidthUs;
+
+      // Top-right live scope status indicator
+      const statusText =
+        effectiveFault === 'none'
+          ? burstStateLabel
+          : effectiveFault === 'peel_off'
+            ? 'PROBE ABORT'
+            : effectiveFault === 'ov_crowbar'
+              ? 'CROWBAR TRIP'
+              : 'E-STOP LATCHED';
+      const statusColor =
+        effectiveFault !== 'none'
+          ? '#e06454'
+          : burstEnv > 0.05
+            ? '#4ec5cf'
+            : 'rgba(255, 255, 255, 0.45)';
+      ctx.fillStyle = statusColor;
+      ctx.textAlign = 'right';
+      ctx.fillText(`● ${statusText}`, w - 12, Math.max(12, tripY - 5));
+      ctx.textAlign = 'left';
+
+      // Draw HV Compliance Rail (Amber) with live switching ripple + reservoir cap droop during pulse
+      const surgeT = (elapsed % 2.6) / 2.6;
+      const surgePos = 0.22 + Math.min(0.14, surgeT * 0.22);
+
       ctx.beginPath();
       ctx.lineWidth = 1.8;
       ctx.strokeStyle = effectiveFault === 'ov_crowbar' ? '#e06454' : '#d6a85c';
       for (let x = 0; x < w; x += 2) {
         const nx = x / w;
-        let hv = derived.complianceV;
-        if (effectiveFault === 'estop' || effectiveFault === 'peel_off') hv = 45;
-        else if (effectiveFault === 'ov_crowbar') {
-          if (nx < 0.25) hv = derived.complianceV;
-          else if (nx < 0.31) hv = derived.complianceV + ((nx - 0.25) / 0.06) * (166 - derived.complianceV);
-          else hv = 1.5;
+        const tUs = nx * windowUs;
+        let hv = derived.complianceV + Math.sin(nx * 28 + elapsed * 10) * 0.65;
+
+        if (effectiveFault === 'none') {
+          // Realistic 10 uF reservoir droop & recharge while H-bridge draws current
+          if (burstEnv > 0.05 && tUs >= startUs && tUs <= endCathodic) {
+            const droopFrac = (tUs - startUs) / Math.max(1, endCathodic - startUs);
+            hv -= droopFrac * (activeAmp * 0.14);
+          }
+        } else if (effectiveFault === 'estop' || effectiveFault === 'peel_off') {
+          hv = 45 + Math.sin(nx * 20 + elapsed * 6) * 0.35;
+        } else if (effectiveFault === 'ov_crowbar') {
+          if (nx < surgePos) {
+            hv = derived.complianceV + Math.sin(nx * 24 + elapsed * 8) * 0.6;
+          } else if (nx < surgePos + 0.055) {
+            const k = (nx - surgePos) / 0.055;
+            hv = derived.complianceV + k * (166.5 - derived.complianceV);
+          } else {
+            hv = 1.5 + Math.exp(-(nx - (surgePos + 0.055)) * 28) * 14;
+          }
         }
         const y = hvZeroY - hv * hvScale;
         if (x === 0) ctx.moveTo(x, y);
@@ -149,56 +219,96 @@ export const WaveformLab: React.FC = () => {
       }
       ctx.stroke();
 
-      // Main Biphasic Current Trace
-      const windowUs = 2100;
-      const deadUs = 20;
-      const startUs = 440;
-      const ampScale = (h * 0.32) / 65;
+      // Crowbar trip spark indicator dot
+      if (effectiveFault === 'ov_crowbar') {
+        const tripX = (surgePos + 0.052) * w;
+        ctx.beginPath();
+        ctx.arc(tripX, tripY, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#e06454';
+        ctx.fill();
+      }
+
+      // Main Biphasic Current Trace (shifted slightly up to make room for the pulse-train frequency strip)
+      const ampScale = (h * 0.27) / 65;
+
+      const sampleCurrentAt = (tUs: number): number => {
+        const noise = Math.sin(tUs * 0.09 + elapsed * 18) * 0.22;
+        if (effectiveFault === 'none') {
+          if (tUs >= startUs && tUs < endAnodic) return activeAmp + noise;
+          if (tUs >= startCathodic && tUs < endCathodic) return -activeAmp + noise;
+          return noise * 0.6;
+        }
+        if (effectiveFault === 'peel_off') {
+          return Math.sin(tUs * 0.32 + elapsed * 26) * 2.1;
+        }
+        return noise * 0.4;
+      };
 
       ctx.beginPath();
       ctx.lineWidth = 2.2;
       ctx.strokeStyle = effectiveFault === 'none' ? '#4ec5cf' : '#e06454';
+      if (effectiveFault === 'none' && burstEnv > 0.1) {
+        ctx.shadowColor = 'rgba(78, 197, 207, 0.45)';
+        ctx.shadowBlur = 7 * burstEnv;
+      }
 
       for (let x = 0; x < w; x++) {
         const tUs = (x / w) * windowUs;
-        let val = 0;
-        if (effectiveFault === 'none') {
-          if (tUs >= startUs && tUs < startUs + pulseWidthUs) val = derived.deliveredMa;
-          else if (
-            tUs >= startUs + pulseWidthUs + deadUs &&
-            tUs < startUs + 2 * pulseWidthUs + deadUs
-          ) {
-            val = -derived.deliveredMa;
-          }
-        } else if (effectiveFault === 'peel_off') {
-          val = Math.sin(tUs * 0.3 + elapsed * 24) * 1.8;
-        }
-        const y = midY - val * ampScale;
+        const y = midY - sampleCurrentAt(tUs) * ampScale;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Subtle 200 ms Pulse-Train Strip showing exact repetition frequency (20-50 Hz)
+      const trainY = h - 34;
+      const trainSpanMs = 200;
+      const periodMs = 1000 / freqHz;
+      const scrollMs = (elapsed * 45) % periodMs;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(10, trainY);
+      ctx.lineTo(w - 10, trainY);
+      ctx.stroke();
+
+      if (effectiveFault === 'none' && burstEnv > 0.05) {
+        const tickHalfH = Math.max(3, (activeAmp / 60) * 9);
+        ctx.strokeStyle = 'rgba(78, 197, 207, 0.85)';
+        ctx.lineWidth = 1.6;
+        for (let tMs = -scrollMs; tMs <= trainSpanMs; tMs += periodMs) {
+          if (tMs < 0) continue;
+          const px = 10 + (tMs / trainSpanMs) * (w - 20);
+          ctx.beginPath();
+          ctx.moveTo(px, trainY - tickHalfH);
+          ctx.lineTo(px, trainY + tickHalfH);
+          ctx.stroke();
+        }
+      }
 
       // Clean responsive legend (no em dashes, no clipping on mobile)
+      const liveMa = Number(activeAmp.toFixed(1));
       ctx.fillStyle = effectiveFault === 'none' ? '#e5e7eb' : '#f29b8f';
       const label =
         effectiveFault === 'none'
           ? compact
-            ? `±${derived.deliveredMa} mA · ${pulseWidthUs} µs · ${derived.complianceV} V`
-            : `OUTPUT: ±${derived.deliveredMa} mA · PW: ${pulseWidthUs} µs · RAIL: ${derived.complianceV} V`
+            ? `±${liveMa} mA · ${pulseWidthUs} µs · ${freqHz} Hz · ${derived.complianceV} V`
+            : `LIVE: ±${liveMa} mA · PW: ${pulseWidthUs} µs · f: ${freqHz} Hz · RAIL: ${derived.complianceV} V`
           : effectiveFault === 'peel_off'
             ? '50 kHz PROBE ACTIVE: HV BLOCKED'
             : effectiveFault === 'ov_crowbar'
               ? 'SCR CROWBAR LATCHED: 1.5 V CLAMP'
               : 'E-STOP ACTIVE: ALL GATES OFF';
-      ctx.fillText(label, 10, h - 12);
+      ctx.fillText(label, 10, h - 10);
 
       ctx.restore();
     };
 
     animId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animId);
-  }, [derived, pulseWidthUs, effectiveFault]);
+  }, [derived, pulseWidthUs, freqHz, effectiveFault]);
 
   const activeNote =
     FAULT_BUTTONS.find((f) => f.id === effectiveFault)?.note ?? FAULT_BUTTONS[0].note;
@@ -212,8 +322,8 @@ export const WaveformLab: React.FC = () => {
             Constant-current precision across changing skin impedance.
           </h2>
           <p className="mt-3 text-sm sm:text-base leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-            Adjust target current, pulse width, or skin resistance, or inject a hardware fault, to verify how StrideX
-            regulates delivery.
+            Adjust target current, pulse width, frequency, or skin resistance, or inject a hardware fault, to verify how
+            StrideX regulates delivery.
           </p>
         </div>
 
@@ -274,6 +384,25 @@ export const WaveformLab: React.FC = () => {
                   step={10}
                   value={pulseWidthUs}
                   onChange={(e) => setPulseWidthUs(Number(e.target.value))}
+                  className="clinical-slider"
+                />
+              </div>
+
+              {/* Burst Frequency */}
+              <div>
+                <div className="flex justify-between text-xs mb-2.5">
+                  <span style={{ color: 'var(--ink-secondary)' }}>Pulse Frequency</span>
+                  <span className="font-mono-tech font-medium">
+                    {freqHz} Hz ({(1000 / freqHz).toFixed(1)} ms)
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={20}
+                  max={50}
+                  step={1}
+                  value={freqHz}
+                  onChange={(e) => setFreqHz(Number(e.target.value))}
                   className="clinical-slider"
                 />
               </div>
