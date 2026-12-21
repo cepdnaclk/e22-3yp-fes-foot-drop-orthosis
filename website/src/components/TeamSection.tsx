@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { PROJECT_LINKS, SUPERVISOR, TEAM_MEMBERS } from '../data/team';
+import stridexLogo from '../assets/stridex-logo-dark.svg';
 
 export const TeamSection: React.FC = () => {
   return (
@@ -129,7 +130,10 @@ export const TeamSection: React.FC = () => {
             className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
             style={{ borderTop: '1px solid var(--border-hairline)', color: 'var(--ink-muted)' }}
           >
-            <div>StrideX · Team 16 · Apache-2.0 License</div>
+            <div className="flex items-center gap-2.5">
+              <img src={stridexLogo} alt="StrideX" className="h-4 w-auto block select-none" />
+              <span>· Team 16 · Apache-2.0 License</span>
+            </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a href={PROJECT_LINKS.repo} target="_blank" rel="noreferrer" className="hover:underline">
                 GitHub

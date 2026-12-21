@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { PROJECT_LINKS } from '../data/team';
+import stridexLogo from '../assets/stridex-logo-dark.svg';
 
 const NAV_LINKS = [
   { id: 'gait-lab', label: 'Gait Lab' },
@@ -52,22 +53,12 @@ export const Navbar: React.FC = () => {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 sm:h-16 flex items-center justify-between">
         {/* Wordmark */}
-        <a href="#top" className="flex items-center gap-2.5 py-1">
-          <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--ink-primary)' }}
-          >
-            <svg viewBox="0 0 28 28" className="w-4 h-4" fill="none">
-              <path
-                d="M3 15h5l3-8 4 14 3-6h7"
-                stroke="#f7f6f2"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <span className="font-display font-bold text-lg tracking-tight">StrideX</span>
+        <a href="#top" className="flex items-center py-1" aria-label="StrideX Home">
+          <img
+            src={stridexLogo}
+            alt="StrideX"
+            className="h-6 sm:h-7 w-auto block select-none"
+          />
         </a>
 
         {/* Desktop Links */}
