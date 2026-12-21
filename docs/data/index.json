@@ -1,4 +1,5 @@
 {
+    "title": "StrideX — FES Foot-Drop Orthosis",
     "team": [
         {
             "name": "Dinith Kariyawasam",
@@ -27,7 +28,13 @@
             "email": "yasodhav@eng.pdn.ac.lk"
         }
     ],
-    "tags": ["Web", "Embedded Systems"],
-    "image":"cover_page.jpg",
-    "thumbnail":"thumbnail.jpg"
+    "tags": [
+        "Embedded Systems",
+        "Biomedical",
+        "Healthcare",
+        "Wearable",
+        "Web"
+    ],
+    "image": "cover_page.jpg",
+    "thumbnail": "thumbnail.jpg"
 }
