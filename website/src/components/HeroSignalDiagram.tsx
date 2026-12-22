@@ -4,8 +4,8 @@ export const HeroSignalDiagram: React.FC = () => {
   return (
     <div className="relative w-full max-w-[580px] mx-auto lg:ml-auto lg:mr-0 select-none">
       <svg
-        viewBox="0 0 580 410"
-        className="w-full h-auto block overflow-visible"
+        viewBox="32 30 542 378"
+        className="w-full h-auto block"
         role="img"
         aria-label="Animated StrideX closed-loop system: IMU and smart insole feed an ESP32-S3 DevKit, firing a biphasic FES pulse across isolation to lift the foot, with hardware safety feedback and BLE telemetry"
       >
@@ -129,10 +129,10 @@ export const HeroSignalDiagram: React.FC = () => {
           </g>
           <text
             x="0"
-            y="47"
+            y="49"
             textAnchor="middle"
             fill="#4A515B"
-            fontSize="10.5"
+            fontSize="12"
             fontFamily="DM Mono, monospace"
             letterSpacing="0.06em"
           >
@@ -168,10 +168,10 @@ export const HeroSignalDiagram: React.FC = () => {
 
           <text
             x="25"
-            y="120"
+            y="122"
             textAnchor="middle"
             fill="#4A515B"
-            fontSize="10.5"
+            fontSize="12"
             fontFamily="DM Mono, monospace"
             letterSpacing="0.06em"
           >
@@ -242,10 +242,10 @@ export const HeroSignalDiagram: React.FC = () => {
           />
           <text
             x="272"
-            y="128"
+            y="129"
             textAnchor="middle"
             fill="#2B313A"
-            fontSize="10.5"
+            fontSize="11.5"
             fontFamily="Plus Jakarta Sans, sans-serif"
             fontWeight="700"
             letterSpacing="0.02em"
@@ -318,13 +318,13 @@ export const HeroSignalDiagram: React.FC = () => {
 
           <text
             x="420"
-            y="196"
+            y="198"
             textAnchor="middle"
             fill="#EB4F2B"
-            fontSize="10"
+            fontSize="11.5"
             fontFamily="DM Mono, monospace"
             fontWeight="500"
-            letterSpacing="0.06em"
+            letterSpacing="0.05em"
           >
             FES Pulse
           </text>
@@ -377,12 +377,12 @@ export const HeroSignalDiagram: React.FC = () => {
 
           <text
             x="24"
-            y="168"
+            y="169"
             textAnchor="middle"
             fill="#4A515B"
-            fontSize="10.5"
+            fontSize="12"
             fontFamily="DM Mono, monospace"
-            letterSpacing="0.05em"
+            letterSpacing="0.04em"
           >
             Foot Lift
           </text>
@@ -408,10 +408,10 @@ export const HeroSignalDiagram: React.FC = () => {
           />
           <text
             x="18"
-            y="63"
+            y="65"
             textAnchor="middle"
             fill="#C84332"
-            fontSize="10"
+            fontSize="11.5"
             fontFamily="DM Mono, monospace"
             fontWeight="500"
             letterSpacing="0.06em"
@@ -443,12 +443,12 @@ export const HeroSignalDiagram: React.FC = () => {
           <circle cx="22" cy="64.5" r="2" fill="#D4D1C7" />
           <text
             x="22"
-            y="88"
+            y="90"
             textAnchor="middle"
             fill="#4A515B"
-            fontSize="10.5"
+            fontSize="12"
             fontFamily="DM Mono, monospace"
-            letterSpacing="0.06em"
+            letterSpacing="0.05em"
           >
             Telemetry
           </text>
