@@ -1,28 +1,51 @@
 LTspice 26.0.2 for Windows
-Circuit: C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Changed_Opto\3yp.net
-Start Time: Mon Dec 21 10:57:53 2026
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Changed_Opto\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+Circuit: C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net
+Start Time: Tue Dec 22 07:45:27 2026
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U1 POT_CS POT_SCK POT_SI 0 ADJ_W ADJ_W ADJ_B V3V3 MCP41100 MCP41100; ;§pnba CS)SCK)SI)VSS)PA0)PW0)PB0)VDD
                                                              ^^^^^^^^
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Changed_Opto\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U2 V12 0 HV_SHDN HV_P HVMOD HVMOD; ;§pnba VIN)GND)SHDN)VOUT
                               ^^^^^
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Changed_Opto\3yp.net(9): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(8): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
 X§U3 V3V3 DAC_CS DAC_SCK DAC_SDI 0 V3V3 0 DAC_OUT MCP4921 MCP4921; ;§pnba VDD)CS)SCK)SDI)LDAC)VREF)VSS)VOUT
                                                           ^^^^^^^
+
+.step vbat=3
 solver = Normal
 Maximum thread count: 8
 tnom = 27
 temp = 27
 method = Gear
-Direct Newton iteration failed to find operating point.
-Starting Gmin stepping
-Gmin stepping succeeded in finding the operating point.
+Direct Newton iteration succeeded in finding operating point.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U1 POT_CS POT_SCK POT_SI 0 ADJ_W ADJ_W ADJ_B V3V3 MCP41100 MCP41100; ;§pnba CS)SCK)SI)VSS)PA0)PW0)PB0)VDD
+                                                             ^^^^^^^^
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U2 V12 0 HV_SHDN HV_P HVMOD HVMOD; ;§pnba VIN)GND)SHDN)VOUT
+                              ^^^^^
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(8): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U3 V3V3 DAC_CS DAC_SCK DAC_SDI 0 V3V3 0 DAC_OUT MCP4921 MCP4921; ;§pnba VDD)CS)SCK)SDI)LDAC)VREF)VSS)VOUT
+                                                          ^^^^^^^
 
-Total elapsed time: 1.268 seconds.
+.step vbat=3.7
+Direct Newton iteration succeeded in finding operating point.
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U1 POT_CS POT_SCK POT_SI 0 ADJ_W ADJ_W ADJ_B V3V3 MCP41100 MCP41100; ;§pnba CS)SCK)SI)VSS)PA0)PW0)PB0)VDD
+                                                             ^^^^^^^^
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U2 V12 0 HV_SHDN HV_P HVMOD HVMOD; ;§pnba VIN)GND)SHDN)VOUT
+                              ^^^^^
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net(8): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U3 V3V3 DAC_CS DAC_SCK DAC_SDI 0 V3V3 0 DAC_OUT MCP4921 MCP4921; ;§pnba VDD)CS)SCK)SDI)LDAC)VREF)VSS)VOUT
+                                                          ^^^^^^^
+
+.step vbat=4.2
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 4.507 seconds.
 
 Files loaded:
-C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_Changed_Opto\3yp.net
+C:\Users\DRONE SUDDA\Desktop\Com\Sem 05\CO3060 -3YP\FES_battery_fixed\3yp.net
 C:\Users\DRONE SUDDA\AppData\Local\LTspice\lib\cmp\standard.dio
 C:\Users\DRONE SUDDA\AppData\Local\LTspice\lib\cmp\standard.mos
 C:\Users\DRONE SUDDA\AppData\Local\LTspice\lib\sub\UniversalOpAmp2.lib
