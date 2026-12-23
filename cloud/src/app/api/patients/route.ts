@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     ? {
         OR: [
           { patientCode: { contains: q, mode: "insensitive" as const } },
-          { fullName: { contains: q, mode: "insensitive" as const } },
+          { user: { fullName: { contains: q, mode: "insensitive" as const } } },
           { deviceSerial: { contains: q, mode: "insensitive" as const } },
         ],
       }
@@ -41,6 +41,9 @@ export async function GET(req: NextRequest) {
       },
       orderBy: { createdAt: "desc" },
       include: {
+        user: {
+          select: { fullName: true },
+        },
         prescriptions: {
           where: { isActive: true },
           take: 1,
@@ -65,7 +68,7 @@ export async function GET(req: NextRequest) {
       patients: patients.map((p) => ({
         id: p.id,
         patientCode: p.patientCode,
-        fullName: p.fullName,
+        fullName: p.user.fullName,
         age: p.age,
         affectedLeg: p.affectedLeg,
         deviceSerial: p.deviceSerial,
@@ -87,7 +90,6 @@ export async function GET(req: NextRequest) {
     select: {
       id: true,
       patientCode: true,
-      fullName: true,
       age: true,
       affectedLeg: true,
       deviceSerial: true,
@@ -95,6 +97,7 @@ export async function GET(req: NextRequest) {
       createdAt: true,
       user: {
         select: {
+          fullName: true,
           username: true,
           email: true,
           mustChangePassword: true,
@@ -104,7 +107,11 @@ export async function GET(req: NextRequest) {
         select: {
           id: true,
           doctorCode: true,
-          fullName: true,
+          user: {
+            select: {
+              fullName: true,
+            },
+          },
         },
       },
       prescriptions: {
@@ -127,7 +134,7 @@ export async function GET(req: NextRequest) {
     patients: patients.map((p) => ({
       id: p.id,
       patientCode: p.patientCode,
-      fullName: p.fullName,
+      fullName: p.user.fullName,
       age: p.age,
       affectedLeg: p.affectedLeg,
       deviceSerial: p.deviceSerial,
@@ -135,7 +142,11 @@ export async function GET(req: NextRequest) {
       username: p.user.username,
       email: p.user.email,
       mustChangePassword: p.user.mustChangePassword,
-      assignedDoctor: p.doctor,
+      assignedDoctor: {
+        id: p.doctor.id,
+        doctorCode: p.doctor.doctorCode,
+        fullName: p.doctor.user.fullName,
+      },
       initialOrderSummary: p.prescriptions[0] ?? null,
       createdAt: p.createdAt,
     })),
@@ -187,7 +198,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
+    const doctor = await prisma.doctor.findUnique({
+      where: { id: doctorId },
+      include: { user: { select: { fullName: true } } },
+    });
     if (!doctor) {
       return NextResponse.json(
         { error: "Selected recommending doctor was not found." },
@@ -260,7 +274,6 @@ export async function POST(req: NextRequest) {
           patientCode,
           userId: user.id,
           doctorId: doctor.id,
-          fullName,
           age: Math.round(age),
           affectedLeg,
           deviceSerial,
@@ -322,13 +335,13 @@ export async function POST(req: NextRequest) {
         patient: {
           id: created.patient.id,
           patientCode: created.patient.patientCode,
-          fullName: created.patient.fullName,
+          fullName: created.user.fullName,
           age: created.patient.age,
           affectedLeg: created.patient.affectedLeg,
           deviceSerial: created.patient.deviceSerial,
           username: created.user.username,
           email: created.user.email,
-          assignedDoctor: doctor.fullName,
+          assignedDoctor: doctor.user.fullName,
         },
         initialPrescription: {
           ...params,

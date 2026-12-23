@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ensureDatabaseSeeded } from "@/lib/auto-seed";
 import { signSessionToken } from "@/lib/auth";
 import { decryptField, verifyPrescriptionSignature } from "@/lib/crypto";
+import { formatPatientExercise } from "@/lib/exercise-catalog";
 import {
   LOCKOUT_DURATION_MS,
   MAX_FAILED_LOGIN_ATTEMPTS,
@@ -38,9 +39,9 @@ export async function POST(req: NextRequest) {
               select: {
                 id: true,
                 doctorCode: true,
-                fullName: true,
                 specialty: true,
                 hospitalClinic: true,
+                user: { select: { fullName: true } },
               },
             },
             prescriptions: {
@@ -51,6 +52,7 @@ export async function POST(req: NextRequest) {
             exercises: {
               where: { isActive: true },
               orderBy: { createdAt: "desc" },
+              include: { exerciseCatalog: true },
             },
           },
         },
@@ -183,12 +185,18 @@ export async function POST(req: NextRequest) {
       patient: {
         id: patient.id,
         patientCode: patient.patientCode,
-        fullName: patient.fullName,
+        fullName: user.fullName,
         age: patient.age,
         affectedLeg: patient.affectedLeg,
         deviceSerial: patient.deviceSerial,
         bleMacAddress: decryptField(patient.bleMacAddress),
-        doctor: patient.doctor,
+        doctor: {
+          id: patient.doctor.id,
+          doctorCode: patient.doctor.doctorCode,
+          fullName: patient.doctor.user.fullName,
+          specialty: patient.doctor.specialty,
+          hospitalClinic: patient.doctor.hospitalClinic,
+        },
       },
       activePrescription: activeRx
         ? {
@@ -197,7 +205,7 @@ export async function POST(req: NextRequest) {
             signatureValid,
           }
         : null,
-      exercises: patient.exercises,
+      exercises: patient.exercises.map(formatPatientExercise),
     });
   } catch (error) {
     console.error("Mobile login error:", error);

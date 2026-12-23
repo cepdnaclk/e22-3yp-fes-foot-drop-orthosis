@@ -56,10 +56,11 @@ model User {
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
-  doctorProfile  Doctor?
-  patientProfile Patient?
-  auditLogs      PrescriptionAuditLog[] @relation("ActorAuditLogs")
-  securityLogs   AuthSecurityLog[]
+  doctorProfile     Doctor?
+  patientProfile    Patient?
+  onboardedPatients Patient[]              @relation("OnboardedPatients")
+  auditLogs         PrescriptionAuditLog[] @relation("ActorAuditLogs")
+  securityLogs      AuthSecurityLog[]
 
   @@index([role])
   @@map("Users")
@@ -69,46 +70,44 @@ model Doctor {
   id             String   @id @default(cuid())
   doctorCode     String   @unique // e.g., DOC-001
   userId         String   @unique
-  fullName       String
   specialty      String   @default("Neurorehabilitation & Physical Medicine")
   licenseNumber  String   @unique
   hospitalClinic String   @default("StrideX Neurorehabilitation Center")
   createdAt      DateTime @default(now())
 
-  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   patients      Patient[]
-  prescriptions Prescription[] @relation("PrescribingDoctor")
-  exercises     Exercise[]
+  prescriptions Prescription[]    @relation("PrescribingDoctor")
+  exercises     PatientExercise[]
 
-  @@index([fullName])
   @@map("Doctors")
 }
 
 model Patient {
-  id               String      @id @default(cuid())
-  patientCode      String      @unique // e.g., SX-PT-1001
-  userId           String      @unique
-  doctorId         String
-  fullName         String
-  age              Int
-  affectedLeg      AffectedLeg
-  deviceSerial     String      @unique // StrideX Hardware Serial ID, e.g., SX-ESP32-8841
-  bleMacAddress    String?
-  diagnosisNotes   String?
-  onboardedById    String?
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  id             String      @id @default(cuid())
+  patientCode    String      @unique // e.g., SX-PT-1001
+  userId         String      @unique
+  doctorId       String
+  age            Int
+  affectedLeg    AffectedLeg
+  deviceSerial   String      @unique // StrideX Hardware Serial ID, e.g., SX-ESP32-8841
+  bleMacAddress  String?
+  diagnosisNotes String?
+  onboardedById  String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  onboardedBy   User?                  @relation("OnboardedPatients", fields: [onboardedById], references: [id], onDelete: SetNull)
   doctor        Doctor                 @relation(fields: [doctorId], references: [id])
   prescriptions Prescription[]
-  exercises     Exercise[]
+  exercises     PatientExercise[]
   gaitSessions  GaitSession[]
   faultLogs     StimulationFaultLog[]
   auditLogs     PrescriptionAuditLog[]
 
   @@index([doctorId])
-  @@index([fullName])
+  @@index([onboardedById])
   @@index([patientCode])
   @@map("Patients")
 }
@@ -139,8 +138,9 @@ model Prescription {
   syncedAt       DateTime?
   createdAt      DateTime @default(now())
 
-  patient            Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  prescribedByDoctor Doctor  @relation("PrescribingDoctor", fields: [prescribedByDoctorId], references: [id])
+  patient            Patient                @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  prescribedByDoctor Doctor                 @relation("PrescribingDoctor", fields: [prescribedByDoctorId], references: [id])
+  auditLogs          PrescriptionAuditLog[]
 
   @@index([patientId, isActive])
   @@map("Prescriptions")
@@ -159,20 +159,35 @@ model PrescriptionAuditLog {
   signature      String
   createdAt      DateTime                @default(now())
 
-  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  actor   User    @relation("ActorAuditLogs", fields: [actorUserId], references: [id])
+  patient      Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  prescription Prescription? @relation(fields: [prescriptionId], references: [id], onDelete: SetNull)
+  actor        User          @relation("ActorAuditLogs", fields: [actorUserId], references: [id])
 
   @@index([patientId, createdAt])
+  @@index([prescriptionId])
   @@map("Prescription_Audit_Logs")
 }
 
-model Exercise {
+model ExerciseCatalog {
+  id              String             @id @default(cuid())
+  presetKey       String             @unique // Maps to looping 3D GIF in Mobile App (or CUSTOM_<hash>)
+  title           String
+  instructions    String
+  defaultSets     Int                @default(3)
+  defaultReps     Int                @default(12)
+  recommendedMode ExerciseDeviceMode @default(WEAR_STRIDEX)
+  createdAt       DateTime           @default(now())
+
+  assignments PatientExercise[]
+
+  @@map("Exercise_Catalog")
+}
+
+model PatientExercise {
   id                 String             @id @default(cuid())
   patientId          String
+  exerciseCatalogId  String
   assignedByDoctorId String
-  presetKey          String // Maps to animated figure in Mobile App (or CUSTOM)
-  title              String
-  instructions       String
   targetSets         Int
   targetReps         Int
   deviceMode         ExerciseDeviceMode
@@ -182,11 +197,13 @@ model Exercise {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
-  patient          Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  assignedByDoctor Doctor  @relation(fields: [assignedByDoctorId], references: [id])
+  patient          Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  exerciseCatalog  ExerciseCatalog @relation(fields: [exerciseCatalogId], references: [id], onDelete: Cascade)
+  assignedByDoctor Doctor          @relation(fields: [assignedByDoctorId], references: [id])
 
   @@index([patientId, isActive])
-  @@map("Exercises")
+  @@index([exerciseCatalogId])
+  @@map("Patient_Exercises")
 }
 
 model GaitSession {

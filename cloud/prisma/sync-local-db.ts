@@ -80,9 +80,9 @@ async function ensureLocalDatabaseExists(parsedLocal: URL) {
 }
 
 function pushSchemaToLocal(localUrl: string) {
-  console.log("Applying StrideX 9-table Prisma schema to local PostgreSQL...");
+  console.log("Applying StrideX 10-table 3NF Prisma schema to local PostgreSQL...");
   const npxBin = process.platform === "win32" ? "npx.cmd" : "npx";
-  execFileSync(npxBin, ["prisma", "db", "push", "--skip-generate"], {
+  execFileSync(npxBin, ["prisma", "db", "push", "--skip-generate", "--accept-data-loss"], {
     stdio: "inherit",
     shell: process.platform === "win32",
     env: {
@@ -99,7 +99,8 @@ async function mirrorCloudToLocal(cloudPrisma: PrismaClient, localPrisma: Prisma
     patients,
     prescriptions,
     auditLogs,
-    exercises,
+    exerciseCatalog,
+    patientExercises,
     gaitSessions,
     faultLogs,
     securityLogs,
@@ -109,7 +110,8 @@ async function mirrorCloudToLocal(cloudPrisma: PrismaClient, localPrisma: Prisma
     cloudPrisma.patient.findMany({ orderBy: { createdAt: "asc" } }),
     cloudPrisma.prescription.findMany({ orderBy: { createdAt: "asc" } }),
     cloudPrisma.prescriptionAuditLog.findMany({ orderBy: { createdAt: "asc" } }),
-    cloudPrisma.exercise.findMany({ orderBy: { createdAt: "asc" } }),
+    cloudPrisma.exerciseCatalog.findMany({ orderBy: { createdAt: "asc" } }),
+    cloudPrisma.patientExercise.findMany({ orderBy: { createdAt: "asc" } }),
     cloudPrisma.gaitSession.findMany({ orderBy: { recordedAt: "asc" } }),
     cloudPrisma.stimulationFaultLog.findMany({ orderBy: { occurredAt: "asc" } }),
     cloudPrisma.authSecurityLog.findMany({ orderBy: { createdAt: "asc" } }),
@@ -168,12 +170,21 @@ async function mirrorCloudToLocal(cloudPrisma: PrismaClient, localPrisma: Prisma
     });
   }
 
-  // 6. Exercises
-  for (const ex of exercises) {
-    await localPrisma.exercise.upsert({
-      where: { id: ex.id },
-      update: ex,
-      create: ex,
+  // 6. Exercise Catalog (Master 3NF Table)
+  for (const cat of exerciseCatalog) {
+    await localPrisma.exerciseCatalog.upsert({
+      where: { id: cat.id },
+      update: cat,
+      create: cat,
+    });
+  }
+
+  // 7. Patient Exercises (Normalized Assignment Table)
+  for (const pe of patientExercises) {
+    await localPrisma.patientExercise.upsert({
+      where: { id: pe.id },
+      update: pe,
+      create: pe,
     });
   }
 
@@ -208,7 +219,8 @@ async function mirrorCloudToLocal(cloudPrisma: PrismaClient, localPrisma: Prisma
   console.log(
     `[${stamp}] Local PostgreSQL synced! ` +
       `Users: ${users.length}, Doctors: ${doctors.length}, Patients: ${patients.length}, ` +
-      `Prescriptions: ${prescriptions.length}, Exercises: ${exercises.length}, ` +
+      `Prescriptions: ${prescriptions.length}, ExerciseCatalog: ${exerciseCatalog.length}, ` +
+      `PatientExercises: ${patientExercises.length}, ` +
       `GaitSessions: ${gaitSessions.length}, FaultLogs: ${faultLogs.length}, SecurityLogs: ${securityLogs.length}`
   );
 }

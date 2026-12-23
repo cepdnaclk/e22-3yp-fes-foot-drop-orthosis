@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth";
 import { decryptField, verifyPrescriptionSignature } from "@/lib/crypto";
+import { formatPatientExercise } from "@/lib/exercise-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,12 @@ export async function GET(req: NextRequest) {
     where: { id: session.patientId },
     include: {
       doctor: {
-        select: { id: true, doctorCode: true, fullName: true, hospitalClinic: true },
+        select: {
+          id: true,
+          doctorCode: true,
+          hospitalClinic: true,
+          user: { select: { fullName: true } },
+        },
       },
       prescriptions: {
         where: { isActive: true },
@@ -32,6 +38,7 @@ export async function GET(req: NextRequest) {
       exercises: {
         where: { isActive: true },
         orderBy: { createdAt: "desc" },
+        include: { exerciseCatalog: true },
       },
     },
   });
@@ -72,7 +79,12 @@ export async function GET(req: NextRequest) {
       bleMacAddress: decryptField(patient.bleMacAddress),
       affectedLeg: patient.affectedLeg,
     },
-    doctor: patient.doctor,
+    doctor: {
+      id: patient.doctor.id,
+      doctorCode: patient.doctor.doctorCode,
+      fullName: patient.doctor.user.fullName,
+      hospitalClinic: patient.doctor.hospitalClinic,
+    },
     activePrescription: activeRx
       ? {
           ...activeRx,
@@ -80,7 +92,7 @@ export async function GET(req: NextRequest) {
           signatureValid,
         }
       : null,
-    exercises: patient.exercises,
+    exercises: patient.exercises.map(formatPatientExercise),
   });
 }
 
@@ -99,7 +111,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "exerciseId is required." }, { status: 400 });
   }
 
-  const existing = await prisma.exercise.findFirst({
+  const existing = await prisma.patientExercise.findFirst({
     where: { id: exerciseId, patientId: session.patientId },
   });
 
@@ -107,13 +119,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Exercise not found." }, { status: 404 });
   }
 
-  const updated = await prisma.exercise.update({
+  const updated = await prisma.patientExercise.update({
     where: { id: existing.id },
     data: {
       completedCount: { increment: 1 },
       lastCompletedAt: new Date(),
     },
+    include: { exerciseCatalog: true },
   });
 
-  return NextResponse.json({ exercise: updated });
+  return NextResponse.json({ exercise: formatPatientExercise(updated) });
 }

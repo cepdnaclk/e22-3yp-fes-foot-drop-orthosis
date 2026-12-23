@@ -49,7 +49,7 @@ export async function POST(
   });
 
   return NextResponse.json({
-    doctorName: doctor.fullName,
+    doctorName: doctor.user.fullName,
     username: doctor.user.username,
     licenseNumber: doctor.licenseNumber,
     resetToken,

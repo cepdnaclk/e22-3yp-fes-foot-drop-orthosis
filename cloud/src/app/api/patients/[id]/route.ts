@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth";
 import { decryptField, verifyPrescriptionSignature } from "@/lib/crypto";
+import { formatPatientExercise } from "@/lib/exercise-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +24,16 @@ export async function GET(
         select: {
           id: true,
           doctorCode: true,
-          fullName: true,
           specialty: true,
           hospitalClinic: true,
+          user: {
+            select: { fullName: true },
+          },
         },
       },
       user: {
         select: {
+          fullName: true,
           username: true,
           mustChangePassword: true,
           isActive: true,
@@ -39,7 +43,11 @@ export async function GET(
         orderBy: { version: "desc" },
         include: {
           prescribedByDoctor: {
-            select: { id: true, fullName: true, doctorCode: true },
+            select: {
+              id: true,
+              doctorCode: true,
+              user: { select: { fullName: true } },
+            },
           },
         },
       },
@@ -53,6 +61,7 @@ export async function GET(
       },
       exercises: {
         orderBy: { createdAt: "desc" },
+        include: { exerciseCatalog: true },
       },
       gaitSessions: {
         orderBy: { recordedAt: "asc" },
@@ -77,6 +86,11 @@ export async function GET(
 
   const verifiedPrescriptions = patient.prescriptions.map((rx) => ({
     ...rx,
+    prescribedByDoctor: {
+      id: rx.prescribedByDoctor.id,
+      doctorCode: rx.prescribedByDoctor.doctorCode,
+      fullName: rx.prescribedByDoctor.user.fullName,
+    },
     clinicalNote: decryptField(rx.clinicalNote),
     signatureValid: verifyPrescriptionSignature(
       {
@@ -98,7 +112,7 @@ export async function GET(
     patient: {
       id: patient.id,
       patientCode: patient.patientCode,
-      fullName: patient.fullName,
+      fullName: patient.user.fullName,
       age: patient.age,
       affectedLeg: patient.affectedLeg,
       deviceSerial: patient.deviceSerial,
@@ -106,13 +120,19 @@ export async function GET(
       diagnosisNotes: decryptField(patient.diagnosisNotes),
       createdAt: patient.createdAt,
       username: patient.user.username,
-      doctor: patient.doctor,
+      doctor: {
+        id: patient.doctor.id,
+        doctorCode: patient.doctor.doctorCode,
+        fullName: patient.doctor.user.fullName,
+        specialty: patient.doctor.specialty,
+        hospitalClinic: patient.doctor.hospitalClinic,
+      },
     },
     activePrescription:
       verifiedPrescriptions.find((r) => r.isActive) ?? verifiedPrescriptions[0] ?? null,
     prescriptions: verifiedPrescriptions,
     auditLogs: patient.auditLogs,
-    exercises: patient.exercises,
+    exercises: patient.exercises.map(formatPatientExercise),
     gaitSessions: patient.gaitSessions,
     faultLogs: patient.faultLogs,
   });

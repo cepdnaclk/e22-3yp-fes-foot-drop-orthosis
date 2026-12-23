@@ -29,17 +29,22 @@ export async function GET(req: NextRequest) {
 
   let doctorProfile = null;
   if (session.doctorId) {
-    doctorProfile = await prisma.doctor.findUnique({
+    const rawDoctor = await prisma.doctor.findUnique({
       where: { id: session.doctorId },
       select: {
         id: true,
         doctorCode: true,
-        fullName: true,
         specialty: true,
         hospitalClinic: true,
         licenseNumber: true,
       },
     });
+    if (rawDoctor) {
+      doctorProfile = {
+        ...rawDoctor,
+        fullName: dbUser.fullName,
+      };
+    }
   }
 
   return NextResponse.json({

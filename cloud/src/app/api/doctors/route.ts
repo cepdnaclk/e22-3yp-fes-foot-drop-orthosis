@@ -14,16 +14,15 @@ export async function GET(req: NextRequest) {
   await ensureDatabaseSeeded();
 
   const doctors = await prisma.doctor.findMany({
-    orderBy: { fullName: "asc" },
     select: {
       id: true,
       doctorCode: true,
-      fullName: true,
       specialty: true,
       hospitalClinic: true,
       licenseNumber: true,
       user: {
         select: {
+          fullName: true,
           username: true,
           mustChangePassword: true,
         },
@@ -33,8 +32,8 @@ export async function GET(req: NextRequest) {
 
   // Sort strictly alphabetically A-Z ignoring "Dr. " prefix for intuitive clinician lookup
   const sorted = [...doctors].sort((a, b) => {
-    const cleanA = a.fullName.replace(/^Dr\.?\s+/i, "").toLowerCase();
-    const cleanB = b.fullName.replace(/^Dr\.?\s+/i, "").toLowerCase();
+    const cleanA = a.user.fullName.replace(/^Dr\.?\s+/i, "").toLowerCase();
+    const cleanB = b.user.fullName.replace(/^Dr\.?\s+/i, "").toLowerCase();
     return cleanA.localeCompare(cleanB);
   });
 
@@ -42,7 +41,7 @@ export async function GET(req: NextRequest) {
     doctors: sorted.map((d) => ({
       id: d.id,
       doctorCode: d.doctorCode,
-      fullName: d.fullName,
+      fullName: d.user.fullName,
       specialty: d.specialty,
       hospitalClinic: d.hospitalClinic,
       licenseNumber: d.licenseNumber,
@@ -137,7 +136,6 @@ export async function POST(req: NextRequest) {
         data: {
           doctorCode,
           userId: user.id,
-          fullName,
           specialty,
           licenseNumber,
           hospitalClinic,
@@ -154,7 +152,7 @@ export async function POST(req: NextRequest) {
         doctor: {
           id: created.doctor.id,
           doctorCode: created.doctor.doctorCode,
-          fullName: created.doctor.fullName,
+          fullName: created.user.fullName,
           specialty: created.doctor.specialty,
           licenseNumber: created.doctor.licenseNumber,
           hospitalClinic: created.doctor.hospitalClinic,

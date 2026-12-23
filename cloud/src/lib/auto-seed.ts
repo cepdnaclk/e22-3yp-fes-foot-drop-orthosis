@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { encryptField, signPrescriptionPayload } from "./crypto";
+import { ensureExerciseCatalogSeeded } from "./exercise-catalog";
 
 let seedPromise: Promise<void> | null = null;
 let seededInProcess = false;
@@ -16,6 +17,7 @@ export async function ensureDatabaseSeeded(): Promise<void> {
 
   seedPromise = (async () => {
     try {
+      const catalogMap = await ensureExerciseCatalogSeeded();
       const existingUsers = await prisma.user.count();
       if (existingUsers > 0) {
         seededInProcess = true;
@@ -103,13 +105,12 @@ export async function ensureDatabaseSeeded(): Promise<void> {
           data: {
             doctorCode: d.doctorCode,
             userId: u.id,
-            fullName: d.fullName,
             specialty: d.specialty,
             licenseNumber: d.licenseNumber,
             hospitalClinic: d.hospitalClinic,
           },
         });
-        createdDoctors.push({ id: doc.id, userId: u.id, fullName: doc.fullName });
+        createdDoctors.push({ id: doc.id, userId: u.id, fullName: u.fullName });
       }
 
       const drAnil = createdDoctors[0];
@@ -255,7 +256,6 @@ export async function ensureDatabaseSeeded(): Promise<void> {
             patientCode: p.patientCode,
             userId: pUser.id,
             doctorId: p.doctor.id,
-            fullName: p.fullName,
             age: p.age,
             affectedLeg: p.affectedLeg,
             deviceSerial: p.deviceSerial,
@@ -347,35 +347,35 @@ export async function ensureDatabaseSeeded(): Promise<void> {
           });
         }
 
-        // Exercises
-        await prisma.exercise.createMany({
-          data: [
-            {
-              patientId: patient.id,
-              assignedByDoctorId: p.doctor.id,
-              presetKey: "ANKLE_DORSIFLEXION_SEATED",
-              title: "Seated Ankle Dorsiflexion Lift",
-              instructions: "Sit upright with heel planted. Lift forefoot smoothly, hold 3s, lower slowly.",
-              targetSets: 3,
-              targetReps: 15,
-              deviceMode: "WEAR_STRIDEX",
-              completedCount: 12,
-              lastCompletedAt: new Date(Date.now() - 1000 * 60 * 60 * 18),
-            },
-            {
-              patientId: patient.id,
-              assignedByDoctorId: p.doctor.id,
-              presetKey: "UNASSISTED_TOE_CLEARANCE",
-              title: "5-Min Unassisted Carryover Walk",
-              instructions: "Walk 5 minutes without FES stimulation on level hallway to record baseline motor carryover.",
-              targetSets: 1,
-              targetReps: 1,
-              deviceMode: "WITHOUT_DEVICE",
-              completedCount: 4,
-              lastCompletedAt: new Date(Date.now() - 1000 * 60 * 60 * 48),
-            },
-          ],
-        });
+        // Normalized Patient_Exercises (stores only exerciseCatalogId FK)
+        const seatedCat = catalogMap.get("ANKLE_DORSIFLEXION_SEATED");
+        const unassistedCat = catalogMap.get("UNASSISTED_TOE_CLEARANCE");
+        if (seatedCat && unassistedCat) {
+          await prisma.patientExercise.createMany({
+            data: [
+              {
+                patientId: patient.id,
+                exerciseCatalogId: seatedCat.id,
+                assignedByDoctorId: p.doctor.id,
+                targetSets: 3,
+                targetReps: 15,
+                deviceMode: "WEAR_STRIDEX",
+                completedCount: 12,
+                lastCompletedAt: new Date(Date.now() - 1000 * 60 * 60 * 18),
+              },
+              {
+                patientId: patient.id,
+                exerciseCatalogId: unassistedCat.id,
+                assignedByDoctorId: p.doctor.id,
+                targetSets: 1,
+                targetReps: 1,
+                deviceMode: "WITHOUT_DEVICE",
+                completedCount: 4,
+                lastCompletedAt: new Date(Date.now() - 1000 * 60 * 60 * 48),
+              },
+            ],
+          });
+        }
 
         // Gait sessions
         for (let idx = 0; idx < p.weeklyTrajectory.length; idx++) {

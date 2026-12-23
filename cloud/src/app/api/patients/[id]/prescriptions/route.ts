@@ -103,7 +103,11 @@ export async function POST(
         },
         include: {
           prescribedByDoctor: {
-            select: { id: true, fullName: true, doctorCode: true },
+            select: {
+              id: true,
+              doctorCode: true,
+              user: { select: { fullName: true } },
+            },
           },
         },
       });
@@ -137,6 +141,11 @@ export async function POST(
       {
         prescription: {
           ...created,
+          prescribedByDoctor: {
+            id: created.prescribedByDoctor.id,
+            doctorCode: created.prescribedByDoctor.doctorCode,
+            fullName: created.prescribedByDoctor.user.fullName,
+          },
           clinicalNote: decryptField(created.clinicalNote),
           signatureValid: true,
         },

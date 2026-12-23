@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth";
+import {
+  ensureExerciseCatalogSeeded,
+  findOrCreateCatalogExercise,
+  formatPatientExercise,
+} from "@/lib/exercise-catalog";
 import type { ExerciseDeviceMode } from "@prisma/client";
 
 export async function POST(
@@ -29,6 +34,7 @@ export async function POST(
   }
 
   try {
+    await ensureExerciseCatalogSeeded();
     const body = await req.json();
     const presetKey = String(body?.presetKey || "CUSTOM").trim();
     const title = String(body?.title || "").trim();
@@ -51,21 +57,32 @@ export async function POST(
       );
     }
 
-    const exercise = await prisma.exercise.create({
+    const catalogEntry = await findOrCreateCatalogExercise({
+      presetKey,
+      title,
+      instructions,
+      defaultSets: targetSets,
+      defaultReps: targetReps,
+      recommendedMode: deviceMode,
+    });
+
+    const created = await prisma.patientExercise.create({
       data: {
         patientId: patient.id,
+        exerciseCatalogId: catalogEntry.id,
         assignedByDoctorId: session.doctorId,
-        presetKey,
-        title,
-        instructions,
         targetSets,
         targetReps,
         deviceMode,
         isActive: true,
       },
+      include: { exerciseCatalog: true },
     });
 
-    return NextResponse.json({ exercise }, { status: 201 });
+    return NextResponse.json(
+      { exercise: formatPatientExercise(created) },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Create exercise error:", error);
     return NextResponse.json(
@@ -107,8 +124,9 @@ export async function PATCH(
       );
     }
 
-    const existing = await prisma.exercise.findFirst({
+    const existing = await prisma.patientExercise.findFirst({
       where: { id: exerciseId, patientId },
+      include: { exerciseCatalog: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Exercise not found." }, { status: 404 });
@@ -116,9 +134,7 @@ export async function PATCH(
 
     const data: {
       isActive?: boolean;
-      presetKey?: string;
-      title?: string;
-      instructions?: string;
+      exerciseCatalogId?: string;
       targetSets?: number;
       targetReps?: number;
       deviceMode?: ExerciseDeviceMode;
@@ -126,33 +142,6 @@ export async function PATCH(
 
     if (typeof body?.isActive === "boolean") {
       data.isActive = body.isActive;
-    }
-
-    if (body?.presetKey !== undefined) {
-      const presetKey = String(body.presetKey).trim();
-      data.presetKey = presetKey || "CUSTOM";
-    }
-
-    if (body?.title !== undefined) {
-      const title = String(body.title).trim();
-      if (!title) {
-        return NextResponse.json(
-          { error: "Exercise title cannot be empty." },
-          { status: 400 }
-        );
-      }
-      data.title = title;
-    }
-
-    if (body?.instructions !== undefined) {
-      const instructions = String(body.instructions).trim();
-      if (!instructions) {
-        return NextResponse.json(
-          { error: "Exercise instructions cannot be empty." },
-          { status: 400 }
-        );
-      }
-      data.instructions = instructions;
     }
 
     if (body?.targetSets !== undefined) {
@@ -180,12 +169,52 @@ export async function PATCH(
       data.deviceMode = deviceMode;
     }
 
-    const exercise = await prisma.exercise.update({
+    if (
+      body?.presetKey !== undefined ||
+      body?.title !== undefined ||
+      body?.instructions !== undefined
+    ) {
+      const nextPreset =
+        body?.presetKey !== undefined
+          ? String(body.presetKey).trim() || "CUSTOM"
+          : existing.exerciseCatalog.presetKey;
+      const nextTitle =
+        body?.title !== undefined
+          ? String(body.title).trim()
+          : existing.exerciseCatalog.title;
+      const nextInstructions =
+        body?.instructions !== undefined
+          ? String(body.instructions).trim()
+          : existing.exerciseCatalog.instructions;
+
+      if (!nextTitle || !nextInstructions) {
+        return NextResponse.json(
+          { error: "Exercise title and instructions cannot be empty." },
+          { status: 400 }
+        );
+      }
+
+      const catalogEntry = await findOrCreateCatalogExercise({
+        presetKey: nextPreset,
+        title: nextTitle,
+        instructions: nextInstructions,
+        defaultSets: data.targetSets ?? existing.targetSets,
+        defaultReps: data.targetReps ?? existing.targetReps,
+        recommendedMode: data.deviceMode ?? existing.deviceMode,
+      });
+      data.exerciseCatalogId = catalogEntry.id;
+    }
+
+    const updated = await prisma.patientExercise.update({
       where: { id: existing.id },
       data,
+      include: { exerciseCatalog: true },
     });
 
-    return NextResponse.json({ ok: true, exercise });
+    return NextResponse.json({
+      ok: true,
+      exercise: formatPatientExercise(updated),
+    });
   } catch (error) {
     console.error("Update exercise error:", error);
     return NextResponse.json(
@@ -232,7 +261,7 @@ export async function DELETE(
       );
     }
 
-    const deleted = await prisma.exercise.deleteMany({
+    const deleted = await prisma.patientExercise.deleteMany({
       where: { id: exerciseId, patientId },
     });
 
