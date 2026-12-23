@@ -5,7 +5,7 @@ import { logSecurityEvent } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSessionFromRequest(req);
+    const { session } = await getSessionFromRequest(req);
     if (session?.userId) {
       await prisma.user.update({
         where: { id: session.userId },
