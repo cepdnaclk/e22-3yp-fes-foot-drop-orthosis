@@ -1,0 +1,263 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  DOCTOR
+  OPERATOR
+  PATIENT
+}
+
+enum AffectedLeg {
+  LEFT
+  RIGHT
+  BILATERAL
+}
+
+enum PrescriptionCreatorRole {
+  OPERATOR_INITIAL
+  DOCTOR
+}
+
+enum ExerciseDeviceMode {
+  WEAR_STRIDEX
+  WITHOUT_DEVICE
+}
+
+enum FaultType {
+  HIGH_IMPEDANCE
+  LOOSE_STRAP
+  MUSCLE_FATIGUE
+  BLE_DISCONNECT
+  FOOT_POD_DISCONNECT
+  LOW_BATTERY
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  username            String    @unique
+  email               String?   @unique
+  passwordHash        String
+  role                UserRole
+  fullName            String
+  mustChangePassword  Boolean   @default(false)
+  isActive            Boolean   @default(true)
+  tokenVersion        Int       @default(1)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  recoveryKeyHash     String?
+  resetTokenHash      String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  doctorProfile  Doctor?
+  patientProfile Patient?
+  auditLogs      PrescriptionAuditLog[] @relation("ActorAuditLogs")
+  securityLogs   AuthSecurityLog[]
+
+  @@index([role])
+  @@map("Users")
+}
+
+model Doctor {
+  id             String   @id @default(cuid())
+  doctorCode     String   @unique // e.g., DOC-001
+  userId         String   @unique
+  fullName       String
+  specialty      String   @default("Neurorehabilitation & Physical Medicine")
+  licenseNumber  String   @unique
+  hospitalClinic String   @default("StrideX Neurorehabilitation Center")
+  createdAt      DateTime @default(now())
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patients      Patient[]
+  prescriptions Prescription[] @relation("PrescribingDoctor")
+  exercises     Exercise[]
+
+  @@index([fullName])
+  @@map("Doctors")
+}
+
+model Patient {
+  id               String      @id @default(cuid())
+  patientCode      String      @unique // e.g., SX-PT-1001
+  userId           String      @unique
+  doctorId         String
+  fullName         String
+  age              Int
+  affectedLeg      AffectedLeg
+  deviceSerial     String      @unique // StrideX Hardware Serial ID, e.g., SX-ESP32-8841
+  bleMacAddress    String?
+  diagnosisNotes   String?
+  onboardedById    String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctor        Doctor                 @relation(fields: [doctorId], references: [id])
+  prescriptions Prescription[]
+  exercises     Exercise[]
+  gaitSessions  GaitSession[]
+  faultLogs     StimulationFaultLog[]
+  auditLogs     PrescriptionAuditLog[]
+
+  @@index([doctorId])
+  @@index([fullName])
+  @@index([patientCode])
+  @@map("Patients")
+}
+
+model Prescription {
+  id                   String                  @id @default(cuid())
+  patientId            String
+  prescribedByDoctorId String
+  createdByRole        PrescriptionCreatorRole
+  version              Int                     @default(1)
+  isActive             Boolean                 @default(true)
+
+  // Medical stimulation parameters (server-clamped)
+  targetCurrentMa Int // 10 - 60 mA
+  pulseWidthUs    Int // 100 - 450 us (optimal 120 - 220 us)
+  frequencyHz     Int // 15 - 50 Hz (optimal 25 - 35 Hz)
+  comfortMinMa    Int // >= 10 mA and <= targetCurrentMa
+  comfortMaxMa    Int // >= targetCurrentMa and <= 60 mA
+
+  // Hardware waveform profile from IEEE Access paper (OPA452/OPA454 biphasic charge-balanced trapezoidal)
+  waveformType String  @default("BIPHASIC_TRAPEZOIDAL_CHARGE_BALANCED")
+  clinicalNote String?
+
+  // Cryptographic signature (HMAC-SHA256 over canonical prescription payload)
+  signature      String
+  signedAt       DateTime @default(now())
+  syncedToMobile Boolean  @default(false)
+  syncedAt       DateTime?
+  createdAt      DateTime @default(now())
+
+  patient            Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  prescribedByDoctor Doctor  @relation("PrescribingDoctor", fields: [prescribedByDoctorId], references: [id])
+
+  @@index([patientId, isActive])
+  @@map("Prescriptions")
+}
+
+model PrescriptionAuditLog {
+  id             String                  @id @default(cuid())
+  patientId      String
+  prescriptionId String?
+  actorUserId    String
+  actorRole      PrescriptionCreatorRole
+  action         String // INITIAL_PROVISION | PARAMETER_UPDATE
+  previousValues Json?
+  newValues      Json
+  clampedFields  String[]                @default([])
+  signature      String
+  createdAt      DateTime                @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  actor   User    @relation("ActorAuditLogs", fields: [actorUserId], references: [id])
+
+  @@index([patientId, createdAt])
+  @@map("Prescription_Audit_Logs")
+}
+
+model Exercise {
+  id                 String             @id @default(cuid())
+  patientId          String
+  assignedByDoctorId String
+  presetKey          String // Maps to animated figure in Mobile App (or CUSTOM)
+  title              String
+  instructions       String
+  targetSets         Int
+  targetReps         Int
+  deviceMode         ExerciseDeviceMode
+  isActive           Boolean            @default(true)
+  completedCount     Int                @default(0)
+  lastCompletedAt    DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  patient          Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  assignedByDoctor Doctor  @relation(fields: [assignedByDoctorId], references: [id])
+
+  @@index([patientId, isActive])
+  @@map("Exercises")
+}
+
+model GaitSession {
+  id                   String   @id @default(cuid())
+  patientId            String
+  sessionNumber        Int
+  weekNumber           Int
+  recordedAt           DateTime @default(now())
+  durationSeconds      Int
+  isBaselineUnassisted Boolean  @default(false) // 5-minute unassisted baseline test log
+
+  // Kinematic & Gait Metrics (6-DOF LSM6DSOXTR IMU @ 100 Hz on shank + forefoot)
+  peakDorsiflexionDeg Float
+  stepCadenceSpm      Float
+  strideSymmetryPct   Float
+  totalSteps          Int
+  aiFootLiftAccuracy  Float @default(95.0) // CNN foot-lift detection accuracy (%)
+  aiLatencyUs         Int   @default(932)  // ESP32 TFLite inference latency (us)
+
+  // 4-Channel Insole FSR Strike Sequence (% load distribution & heel-to-toe sequence verification)
+  fsrHeelPct          Float
+  fsrMidfootPct       Float
+  fsrMetatarsalPct    Float
+  fsrToePct           Float
+  heelToToeVerified   Boolean @default(true)
+
+  // Delivered Stimulation Telemetry from StrideX ESP32 via Mobile BLE
+  deliveredCurrentMa    Int
+  deliveredPulseWidthUs Int
+  deliveredFrequencyHz  Int
+  muscleFatigueDropPct  Float @default(0)
+  avgSkinImpedanceOhm   Int   @default(2000)
+
+  patient   Patient               @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  faultLogs StimulationFaultLog[]
+
+  @@index([patientId, recordedAt])
+  @@map("Gait_Sessions")
+}
+
+model StimulationFaultLog {
+  id            String    @id @default(cuid())
+  patientId     String
+  gaitSessionId String?
+  faultType     FaultType
+  severity      String    @default("WARNING") // INFO | WARNING | CRITICAL
+  impedanceOhm  Int?
+  message       String
+  occurredAt    DateTime  @default(now())
+  resolved      Boolean   @default(false)
+
+  patient     Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  gaitSession GaitSession? @relation(fields: [gaitSessionId], references: [id], onDelete: SetNull)
+
+  @@index([patientId, occurredAt])
+  @@map("Stimulation_Fault_Logs")
+}
+
+model AuthSecurityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  username  String
+  eventType String // LOGIN_SUCCESS | LOGIN_FAILED | ACCOUNT_LOCKED | CREDENTIALS_UPDATED | PASSWORD_RECOVERED | RESET_TOKEN_ISSUED
+  ipAddress String?
+  userAgent String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([username, createdAt])
+  @@map("Auth_Security_Logs")
+}

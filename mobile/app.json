@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "StrideX Patient Companion",
+    "slug": "stridex-patient-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.stridex.patientmobile",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "StrideX connects via Bluetooth Low Energy to your assigned ESP32-S3 FES leg cuff to stream 50 Hz gait telemetry and apply clinician-prescribed stimulation."
+      }
+    },
+    "android": {
+      "package": "com.stridex.patientmobile",
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
