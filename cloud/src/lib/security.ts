@@ -26,9 +26,12 @@ export function validateStrongPassword(password: string): PasswordValidationResu
 }
 
 export function validateUsernameFormat(username: string): string | null {
-  const cleaned = username.trim().toLowerCase();
-  if (!/^[a-z0-9._-]{4,32}$/.test(cleaned)) {
-    return "Username must be 4-32 characters using lowercase letters, numbers, '.', '_' or '-'.";
+  const cleaned = username.trim();
+  if (cleaned.length < 2 || cleaned.length > 64) {
+    return "Username must be between 2 and 64 characters.";
+  }
+  if (/[\u0000-\u001F\u007F]/.test(cleaned)) {
+    return "Username cannot contain control characters.";
   }
   return null;
 }
@@ -105,7 +108,8 @@ export async function logSecurityEvent(params: {
   | "CREDENTIALS_UPDATED"
   | "PASSWORD_RECOVERED"
   | "RESET_TOKEN_ISSUED"
-  | "EMAIL_RECOVERY_SENT";
+  | "EMAIL_RECOVERY_SENT"
+  | "LOGOUT";
   req?: NextRequest;
   details?: string;
 }) {
