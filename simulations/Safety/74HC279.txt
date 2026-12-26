@@ -1,0 +1,9 @@
+* 74HC279 Single Active-LOW S-R Latch (3.3V CMOS, matches Pins 15, 14, 13, 16, 8)
+.subckt 74HC279 S_BAR R_BAR Q VCC GND
+* Active-LOW SR Latch: R_BAR=0 forces Q=0 (Safe/Tripped); S_BAR=0 sets Q=VCC (Armed)
+B_LATCH 0 Q_INT I=if(V(R_BAR,GND)<(0.5*V(VCC,GND)), -V(Q_INT)/10, if(V(S_BAR,GND)<(0.5*V(VCC,GND)), (1-V(Q_INT))/10, if(V(Q_INT)>0.5, (1-V(Q_INT))/100, -V(Q_INT)/100)))
+C_LATCH Q_INT 0 10p ic=0
+* Behavioral output buffer scaled to VCC with ~50 ohm 74HC output impedance
+B_OUT Q_DRV GND V=V(VCC,GND)*limit(V(Q_INT),0,1)
+R_OUT Q_DRV Q 50
+.ends 74HC279

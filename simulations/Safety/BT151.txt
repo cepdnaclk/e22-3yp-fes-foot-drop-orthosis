@@ -1,0 +1,15 @@
+* BT151-500R / BT151-650R Silicon Controlled Rectifier (SCR)
+* Pins: A (Anode), K (Cathode), G (Gate)
+.subckt BT151 A K G
+* Gate-to-cathode junction (~0.65V forward drop, ~40 ohm gate resistance)
+D_GK G K D_GATE
+* Main anode-to-cathode crowbar switch + forward drop (~1.1V on-state)
+S_MAIN A A_INT STATE 0 SW_SCR
+D_FWD A_INT K D_ON
+* Latched holding logic: triggers at V(G,K) > 0.65V (~15mA gate drive), latches while I(S_MAIN) > 15mA
+B_STATE 0 STATE I=if((V(G,K)>0.65) | (V(STATE)>0.5 & I(S_MAIN)>0.015), (1-V(STATE))/1n, -V(STATE)/100n)
+C_STATE STATE 0 10p ic=0
+.model D_GATE D(Is=1e-13 Rs=40 N=1.2)
+.model SW_SCR SW(Ron=0.08 Roff=50Meg Vt=0.5 Vh=0.1)
+.model D_ON D(Is=1e-12 Rs=0.05 N=1.5 Vfwd=1.1 BV=500 IBV=100u)
+.ends BT151

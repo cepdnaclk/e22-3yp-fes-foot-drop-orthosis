@@ -1,0 +1,32 @@
+
+* ==========================================
+* TPS3823_NEW - Watchdog behavioural model
+* Timeout = approximately 25 ms
+* Recovery = next valid rising WDI edge
+* ==========================================
+
+.subckt TPS3823_NEW WDI RESET_N VCC GND
+
+* Internal watchdog timer
+Ctimer cap GND 1u IC=0
+
+* Constant current charges timer capacitor
+Bcharge cap GND I=if(V(VCC,GND)>2.5,132u,0)
+
+* Timer leakage
+Rtimer cap GND 1G
+
+* Detect rising edge of WDI
+Btrig trig GND V=if(ddt(V(WDI,GND))>1Meg,1,0)
+
+* Reset timer when a valid WDI rising edge arrives
+Sclr cap GND trig GND SWCLR
+
+* Open-drain reset output
+Sout RESET_N GND cap GND SWOUT
+
+.ends TPS3823_NEW
+
+* Switch models
+.model SWCLR SW(Ron=1 Roff=1e12 Vt=0.5 Vh=0.1)
+.model SWOUT SW(Ron=10 Roff=1e12 Vt=3.3 Vh=0)

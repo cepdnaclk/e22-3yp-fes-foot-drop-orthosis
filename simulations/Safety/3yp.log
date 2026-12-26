@@ -1,0 +1,143 @@
+LTspice 26.0.1 for Windows
+Circuit: C:\Gayumi UOP\3yp\FES\3yp.net
+Start Time: Wed Dec 16 22:07:52 2026
+C:\Gayumi UOP\3yp\FES\3yp.net(3): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U1 POT_CS POT_SCK POT_SI 0 ADJ_W ADJ_W ADJ_B V3V3 MCP41100 MCP41100 ;§pnba CS)SCK)SI)VSS)PA0)PW0)PB0)VDD
+                                                             ^^^^^^^^
+C:\Gayumi UOP\3yp\FES\3yp.net(4): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U2 V12 0 HV_SHDN HV_P HVMOD HVMOD ;§pnba VIN)GND)SHDN)VOUT
+                              ^^^^^
+C:\Gayumi UOP\3yp\FES\3yp.net(8): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U3 V3V3 DAC_CS DAC_SCK DAC_SDI 0 V3V3 0 DAC_OUT MCP4921 MCP4921 ;§pnba VDD)CS)SCK)SDI)LDAC)VREF)VSS)VOUT
+                                                          ^^^^^^^
+C:\Gayumi UOP\3yp\FES\3yp.net(25): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U4 N001 0 0 N002 HV_REF G_PB G_PA HV_P_SAFE HCPL2630 HCPL2630 ;§pnba A1)K1)K2)A2)GND)VO2)VO1)VCC
+                                                       ^^^^^^^^
+C:\Gayumi UOP\3yp\FES\3yp.net(26): Sub-circuit name listed twice. This is most likely because the corresponding symbol contains the name in more than one attribute.
+X§U6 N008 0 0 N009 SINK_D G_NB G_NA SINK_D5 HCPL2630 HCPL2630 ;§pnba A1)K1)K2)A2)GND)VO2)VO1)VCC
+                                                     ^^^^^^^^
+solver = Normal
+Maximum thread count: 12
+tnom = 27
+temp = 27
+method = trap
+Per .tran options, skipping operating point for transient analysis.
+Changing Tseed to 4.88281e-09
+Changing Tseed to 4.88281e-11
+Changing Tseed to 4.88281e-08
+Changing Tseed to 4.88281e-12
+Changing Tseed to 4.88281e-07
+Changing Tseed to 4.88281e-13
+Changing Tseed to 4.88281e-06
+Changing Tseed to 4.88281e-14
+Changing Tseed to 4.88281e-05
+Changing Tseed to 4.88281e-15
+Changing Tseed to 0.000488281
+Changing Tseed to 4.88281e-16
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Warning: Simulation tolerance relaxed to achieve convergence from 0.0000000000000000e+00 Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+Changing Tseed to 1e-13
+Changing Tseed to 1e-23
+Changing Tseed to 1e-12
+Changing Tseed to 1e-24
+Changing Tseed to 1e-17
+Changing Tseed to 1e-19
+Changing Tseed to 1e-16
+Changing Tseed to 1e-20
+Changing Tseed to 1e-15
+Changing Tseed to 1e-21
+Changing Tseed to 1e-14
+Changing Tseed to 1e-22
+to 2.0001000000031376e-18 seconds.
+Total elapsed time: 0.651 seconds.
+
+Files loaded:
+C:\Gayumi UOP\3yp\FES\3yp.net
+C:\Users\Gayumi\AppData\Local\LTspice\lib\cmp\standard.dio
+C:\Users\Gayumi\AppData\Local\LTspice\lib\cmp\standard.bjt
+C:\Users\Gayumi\AppData\Local\LTspice\lib\cmp\standard.mos
+C:\Gayumi UOP\3yp\FES\74HC279.txt
+C:\Gayumi UOP\3yp\FES\BT151.txt
+C:\Gayumi UOP\3yp\FES\Open-Drain Overvoltage Comparator.txt
+C:\Gayumi UOP\3yp\FES\Open-Drain Watchdog Timer (TPS3823.txt
+C:\Users\Gayumi\AppData\Local\LTspice\lib\sub\TLV431.sub
+C:\Users\Gayumi\AppData\Local\LTspice\lib\sub\UniversalOpAmp2.lib
+

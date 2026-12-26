@@ -1,6 +1,0 @@
-.subckt BT151_SCR A K G
-S_scr A K latch 0 SW_SCR
-R_g G K 50
-B_latch latch 0 V=if((V(G,K)>0.8) | ((V(latch)>0.5) & (V(A,K)>2)), 1, 0)
-.model SW_SCR SW(Ron=0.1 Roff=10Meg Vt=0.5 Vh=0.1)
-.ends
